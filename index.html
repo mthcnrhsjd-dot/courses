@@ -789,7 +789,7 @@ label.f { display: grid; gap: 6px; font-size: 13px; font-weight: 650; color: var
     const rang = r => { const i = ordre.indexOf(r); return i === -1 ? ordre.length : i; };
     return articlesVisibles().slice()
       .sort((a, b) => rang(a.rayon) - rang(b.rayon) || a.nom.localeCompare(b.nom, 'fr'))
-      .map(a => (a.quantite ? a.quantite + ' ' : '') + a.nom)
+      .map(a => '- ' + (a.quantite ? a.quantite + ' ' : '') + a.nom)
       .join('\n');
   }
   $('btnEnvoyer').addEventListener('click', async () => {
