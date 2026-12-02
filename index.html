@@ -783,19 +783,14 @@ label.f { display: grid; gap: 6px; font-size: 13px; font-weight: 650; color: var
 
   // Réglages : ordre des rayons
   let ordreEdite = [];
-  // Envoyer ma liste : un message texte, dans l'ordre du magasin
+  // Envoyer ma liste : une liste brute, un article par ligne, dans l'ordre du magasin
   function texteListe() {
-    const articles = articlesVisibles();
     const ordre = etat.rayons.length ? etat.rayons : ['Autre'];
     const rang = r => { const i = ordre.indexOf(r); return i === -1 ? ordre.length : i; };
-    const tries = articles.slice().sort((a, b) => rang(a.rayon) - rang(b.rayon) || a.nom.localeCompare(b.nom, 'fr'));
-    const lignes = ['Liste de courses (' + tries.length + ' article' + (tries.length > 1 ? 's' : '') + ')'];
-    let rayon = null;
-    tries.forEach(a => {
-      if (a.rayon !== rayon) { rayon = a.rayon; lignes.push('', rayon.toUpperCase()); }
-      lignes.push('- ' + (a.quantite ? a.quantite + ' ' : '') + a.nom);
-    });
-    return lignes.join('\n');
+    return articlesVisibles().slice()
+      .sort((a, b) => rang(a.rayon) - rang(b.rayon) || a.nom.localeCompare(b.nom, 'fr'))
+      .map(a => (a.quantite ? a.quantite + ' ' : '') + a.nom)
+      .join('\n');
   }
   $('btnEnvoyer').addEventListener('click', async () => {
     validerTousLesRetraits();
