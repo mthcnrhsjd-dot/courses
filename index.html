@@ -64,7 +64,7 @@ button { cursor: pointer; }
   border-bottom: 1px solid transparent; transition: border-color .2s;
 }
 .top.scrolled { border-bottom-color: var(--line); }
-.title-row { display: flex; align-items: center; gap: 12px; }
+.title-row { display: flex; align-items: center; gap: 8px; }
 .title-row h1 { margin: 0; font: 800 30px/1.1 var(--font-round); letter-spacing: -.02em; flex: 1; }
 .title-row h1 { white-space: nowrap; }
 .count { color: var(--muted); font-size: 13px; line-height: 1.3; text-align: right; font-variant-numeric: tabular-nums; }
@@ -237,6 +237,9 @@ label.f { display: grid; gap: 6px; font-size: 13px; font-weight: 650; color: var
       <div class="title-row">
         <h1 id="titre">Ma liste</h1>
         <span class="count" id="compteur"></span>
+        <button class="icon-btn" id="btnEnvoyer" aria-label="Envoyer ma liste">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+        </button>
         <button class="icon-btn" id="btnReglages" aria-label="Réglages">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
         </button>
@@ -780,6 +783,36 @@ label.f { display: grid; gap: 6px; font-size: 13px; font-weight: 650; color: var
 
   // Réglages : ordre des rayons
   let ordreEdite = [];
+  // Envoyer ma liste : un message texte, dans l'ordre du magasin
+  function texteListe() {
+    const articles = articlesVisibles();
+    const ordre = etat.rayons.length ? etat.rayons : ['Autre'];
+    const rang = r => { const i = ordre.indexOf(r); return i === -1 ? ordre.length : i; };
+    const tries = articles.slice().sort((a, b) => rang(a.rayon) - rang(b.rayon) || a.nom.localeCompare(b.nom, 'fr'));
+    const lignes = ['Liste de courses (' + tries.length + ' article' + (tries.length > 1 ? 's' : '') + ')'];
+    let rayon = null;
+    tries.forEach(a => {
+      if (a.rayon !== rayon) { rayon = a.rayon; lignes.push('', rayon.toUpperCase()); }
+      lignes.push('- ' + (a.quantite ? a.quantite + ' ' : '') + a.nom);
+    });
+    return lignes.join('\n');
+  }
+  $('btnEnvoyer').addEventListener('click', async () => {
+    validerTousLesRetraits();
+    if (!articlesVisibles().length) { toast('La liste est vide.'); return; }
+    const texte = texteListe();
+    if (navigator.share) {
+      try { await navigator.share({ text: texte }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    try {
+      await navigator.clipboard.writeText(texte);
+      toast('Liste copiée : colle-la dans un message');
+    } catch (e) {
+      toast('Impossible de partager depuis ce navigateur');
+    }
+  });
+
   $('btnReglages').addEventListener('click', () => {
     ordreEdite = etat.rayons.slice();
     $('frDictee').value = '';
